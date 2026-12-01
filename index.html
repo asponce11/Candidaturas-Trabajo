@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Candidaturas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Candidaturas</title>
+<style>
+:root {
+  --bg: #F4F6F9; --card: #FFFFFF; --text: #14202B; --muted: #5C6B7A; --line: #E1E6EC;
+  --accent: #1F4E79; --accent-soft: #E3ECF5; --danger: #B3261E; --ok: #1E7B4A; --warn: #A15C00;
+  --s-guardada: #6B7785; --s-enviada: #1F4E79; --s-entrevista: #7A4BB0; --s-rechazada: #B3261E; --s-oferta: #1E7B4A;
+}
+html[data-theme="dark"] {
+  --bg: #0F1419; --card: #1A2129; --text: #E8EDF2; --muted: #9AA8B6; --line: #2A333D;
+  --accent: #7FB3E0; --accent-soft: #1E3142; --danger: #F2827A; --ok: #6FD39C; --warn: #F2B866;
+  --s-guardada: #9AA8B6; --s-enviada: #7FB3E0; --s-entrevista: #C7A4F2; --s-rechazada: #F2827A; --s-oferta: #6FD39C;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(10px + env(safe-area-inset-top)) 16px 8px; }
+header h1 { font-size: 26px; margin: 4px 0 8px; }
+main { padding: 0 16px 16px; max-width: 720px; margin: 0 auto; }
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabs button { flex: 1; background: none; border: 0; color: var(--muted); font-size: 11px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+.tabs button .ico { font-size: 21px; line-height: 1; }
+.tabs button.on { color: var(--accent); font-weight: 600; }
+.badge { position: absolute; top: 3px; left: 50%; margin-left: 6px; background: var(--danger); color: #fff; border-radius: 9px; min-width: 18px; height: 18px; font-size: 11px; line-height: 18px; padding: 0 5px; font-weight: 700; }
+.card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--line); }
+.offer { cursor: pointer; }
+.offer .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.offer .role { font-weight: 650; font-size: 16px; }
+.offer .co { color: var(--muted); font-size: 14px; }
+.offer .meta { color: var(--muted); font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 650; padding: 3px 9px; border-radius: 20px; color: #fff; white-space: nowrap; }
+html[data-theme="dark"] .pill { color: #0F1419; }
+.st-guardada { background: var(--s-guardada); } .st-enviada { background: var(--s-enviada); } .st-entrevista { background: var(--s-entrevista); } .st-rechazada { background: var(--s-rechazada); } .st-oferta { background: var(--s-oferta); }
+.due { color: var(--warn); font-weight: 650; font-size: 13px; margin-top: 6px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 18px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-theme="dark"] .chip.on { color: #0F1419; }
+input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+textarea { min-height: 90px; resize: vertical; }
+label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
+.search { margin-bottom: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 650; background: var(--accent); color: #fff; cursor: pointer; }
+html[data-theme="dark"] .btn { color: #0F1419; }
+.btn.sec { background: var(--accent-soft); color: var(--accent); }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.btn.small { padding: 7px 11px; font-size: 14px; }
+.btn.block { width: 100%; margin-top: 8px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 0; }
+.fab { position: fixed; right: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border-radius: 29px; font-size: 30px; z-index: 7; box-shadow: 0 4px 14px rgba(0,0,0,.25); padding: 0; }
+.empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align: center; }
+.stat b { display: block; font-size: 28px; color: var(--accent); }
+.stat span { font-size: 12px; color: var(--muted); }
+.weeknav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
+.weeknav b { font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: center; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: none; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 18px 18px 0 0; max-height: 92vh; overflow-y: auto; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); display: none; max-width: 720px; margin: 0 auto; }
+.sheet.open, .sheet-bg.open { display: block; }
+.sheet h2 { margin: 6px 0 4px; font-size: 20px; }
+.sheet .bar { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -14px; background: var(--bg); padding: 6px 0; z-index: 1; }
+.link { color: var(--accent); word-break: break-all; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + env(safe-area-inset-bottom)); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 40; display: none; max-width: 90%; text-align: center; }
+.note { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 10px; }
+.note.warn { background: rgba(161, 92, 0, .12); }
+.hist { font-size: 13px; color: var(--muted); }
+small.help { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.sec-title { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px; font-weight: 700; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Candidaturas</h1>
+  <div id="headerExtra"></div>
+</header>
+<main id="view"></main>
+
+<button class="btn fab" id="fab" aria-label="Añadir oferta">+</button>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="ofertas" class="on"><span class="ico">📋</span>Ofertas</button>
+  <button data-tab="seguir"><span class="ico">⏰</span>Seguimiento<span class="badge hidden" id="dueBadge">0</span></button>
+  <button data-tab="resumen"><span class="ico">📊</span>Resumen</button>
+  <button data-tab="ajustes"><span class="ico">⚙️</span>Ajustes</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept=".json,.csv,application/json,text/csv" class="hidden">
+
+<script>
+'use strict';
+/* ============================================================
+   Tracker de candidaturas. Todo se guarda en este dispositivo
+   (localStorage). No envía nada a ningún servidor.
+   ============================================================ */
+const APP_VERSION = '1.0.0';
+const KEY = 'tracker.ofertas.v1';
+const KEY_SETTINGS = 'tracker.ajustes.v1';
+const FOLLOW_DAYS = 7;
+const MAX_FOLLOWUPS = 2;
+const ESTADOS = [
+  ['guardada', 'Guardada'], ['enviada', 'Enviada'], ['entrevista', 'Entrevista'],
+  ['rechazada', 'Rechazada'], ['oferta', 'Oferta']
+];
+const ESTADO_LABEL = Object.fromEntries(ESTADOS);
+const RESPONDED = ['entrevista', 'rechazada', 'oferta'];
+const PLATAFORMAS = ['LinkedIn', 'Upwork', 'Malt', 'Fiverr', 'Workana', 'Welcome to the Jungle', 'InfoJobs', 'Indeed', 'Remote OK', 'We Work Remotely', 'Web de la empresa', 'Contacto directo', 'Otra'];
+const IDIOMAS = ['Español', 'Inglés', 'Francés', 'Varios'];
+
+const DEFAULT_FICHA = `Me llamo Alex, tengo 25 años y vivo en Marbella (España, zona horaria CET).
+Busco trabajo en remoto a media jornada (part-time) o freelance, compatible con mis dos negocios propios.
+
+Idiomas: español nativo, francés casi bilingüe (familia francesa), inglés profesional (Cambridge B1 y casi un año viviendo y trabajando en Irlanda y Países Bajos).
+Formación: Técnico Superior en Comercio Internacional (MEDAC, 2020-2022) y Máster en Marketing Digital y E-commerce (MEDAC, 2022-2023).
+
+Experiencia:
+- Cofundador de Mainake Sport (desde jun 2025): e-commerce en Shopify de material de entrenamiento de fútbol juvenil. Llevo la tienda, Meta Ads, redes sociales, colaboraciones con clubes y academias, e importación desde fábrica.
+- Alquiler de autocaravana en Yescapa (desde ene 2026): precios, reservas, atención al cliente y mantenimiento.
+- Zara Puerto Banús (abr 2025 - abr 2026): dependiente y mozo de almacén, clientela internacional.
+- Freelance e-commerce y redes para una marca deportiva, en Rotterdam (ene - mar 2025).
+- Supervisor y repartidor en Amazon DSP, Dublín (oct 2023 - may 2024): supervisión de equipo, rutas e inventario.
+- Decimas, tienda deportiva (mar - jun 2023): atención al cliente y logística de tienda online.
+- Mayoral Moda Infantil, departamento de aduanas (mar - sep 2022): envíos y trámites aduaneros.
+
+Herramientas: Shopify, Meta Ads, Meta Business Suite, Google Ads (básico), SEO/SEM, CapCut, Excel avanzado, Google Workspace, ChatGPT y Claude.
+Prioridad: e-commerce, marketing digital y redes sociales. También: atención al cliente multilingüe, asistente virtual, logística y aduanas.
+Evito: trabajo presencial, jornada completa y puestos solo a comisión.`;
+
+/* ---------------- utilidades de fechas ---------------- */
+function pad(n) { return String(n).padStart(2, '0'); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseDate(s) { if (!s) return null; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (!m) return null; return new Date(+m[1], +m[2] - 1, +m[3]); }
+function toISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return toISO(d); }
+function daysBetween(a, b) { const da = parseDate(a), db = parseDate(b); if (!da || !db) return null; return Math.round((db - da) / 86400000); }
+function fmt(s) { const d = parseDate(s); if (!d) return ''; return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function weekStart(s) { const d = parseDate(s); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return toISO(d); }
+function inWeek(s, ws) { if (!s) return false; const k = daysBetween(ws, s); return k !== null && k >= 0 && k < 7; }
+
+/* ---------------- datos ---------------- */
+let ofertas = [];
+let settings = { theme: 'auto', ficha: DEFAULT_FICHA, lastExport: null };
+function load() {
+  try { ofertas = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { ofertas = []; }
+  try { settings = Object.assign(settings, JSON.parse(localStorage.getItem(KEY_SETTINGS) || '{}')); } catch (e) {}
+  ofertas = ofertas.map(normalize);
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(ofertas)); updateBadge(); }
+function saveSettings() { localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function normalize(o) {
+  const n = Object.assign({
+    id: uid(), empresa: '', puesto: '', plataforma: '', enlace: '', idioma: '', horas: '', tarifa: '',
+    estado: 'guardada', fecha: today(), fechaEnvio: '', fechaRespuesta: '', fechaEntrevista: '',
+    seguimientos: [], descripcion: '', notas: '', historial: [], creado: today()
+  }, o || {});
+  if (!ESTADO_LABEL[n.estado]) n.estado = 'guardada';
+  if (!Array.isArray(n.seguimientos)) n.seguimientos = n.seguimientos ? String(n.seguimientos).split(/[|,]\s*/).filter(Boolean) : [];
+  if (!Array.isArray(n.historial)) n.historial = [];
+  return n;
+}
+
+/* Cambia el estado y registra las fechas que alimentan el resumen semanal */
+function setEstado(o, nuevo, fecha) {
+  fecha = fecha || today();
+  if (o.estado === nuevo) return o;
+  o.estado = nuevo;
+  o.historial.push({ estado: nuevo, fecha: fecha });
+  if (nuevo === 'enviada' && !o.fechaEnvio) o.fechaEnvio = fecha;
+  if (RESPONDED.includes(nuevo)) {
+    if (!o.fechaEnvio) o.fechaEnvio = o.fecha || fecha;
+    if (!o.fechaRespuesta) o.fechaRespuesta = fecha;
+  }
+  if (nuevo === 'entrevista' && !o.fechaEntrevista) o.fechaEntrevista = fecha;
+  return o;
+}
+
+/* Seguimiento: a los 7 días sin respuesta desde el envío o el último seguimiento */
+function followInfo(o, ref) {
+  ref = ref || today();
+  if (o.estado !== 'enviada' || !o.fechaEnvio) return null;
+  const n = o.seguimientos.length;
+  const last = n ? o.seguimientos[n - 1] : o.fechaEnvio;
+  const dueDate = addDays(last, FOLLOW_DAYS);
+  const dias = daysBetween(dueDate, ref);
+  return { due: dias >= 0, dueDate: dueDate, dias: dias, n: n, agotado: n >= MAX_FOLLOWUPS };
+}
+function dueList(ref) { return ofertas.filter(o => { const f = followInfo(o, ref); return f && f.due; }); }
+
+/* Resumen de una semana (lunes a domingo) */
+function weekStats(ws, list) {
+  list = list || ofertas;
+  const r = { enviadas: 0, respuestas: 0, entrevistas: 0, ofertas: 0, seguimientos: 0, guardadas: 0 };
+  list.forEach(o => {
+    if (inWeek(o.fechaEnvio, ws)) r.enviadas++;
+    if (inWeek(o.fechaRespuesta, ws)) r.respuestas++;
+    if (inWeek(o.fechaEntrevista, ws)) r.entrevistas++;
+    if (inWeek(o.creado, ws)) r.guardadas++;
+    o.seguimientos.forEach(s => { if (inWeek(s, ws)) r.seguimientos++; });
+    o.historial.forEach(h => { if (h.estado === 'oferta' && inWeek(h.fecha, ws)) r.ofertas++; });
+  });
+  return r;
+}
+function totals(list) {
+  list = list || ofertas;
+  const enviadas = list.filter(o => o.fechaEnvio).length;
+  const respondidas = list.filter(o => o.fechaRespuesta).length;
+  return { total: list.length, enviadas: enviadas, respondidas: respondidas,
+    entrevistas: list.filter(o => o.fechaEntrevista).length,
+    tasa: enviadas ? Math.round(100 * respondidas / enviadas) : 0 };
+}
+
+/* ---------------- CSV ---------------- */
+const CSV_COLS = [
+  ['empresa', 'Empresa'], ['puesto', 'Puesto'], ['plataforma', 'Plataforma'], ['enlace', 'Enlace'], ['idioma', 'Idioma'],
+  ['horas', 'Horas'], ['tarifa', 'Tarifa o sueldo'], ['estado', 'Estado'], ['fecha', 'Fecha'], ['fechaEnvio', 'Fecha de envío'],
+  ['fechaRespuesta', 'Fecha de respuesta'], ['fechaEntrevista', 'Fecha de entrevista'], ['seguimientos', 'Seguimientos'],
+  ['notas', 'Notas'], ['descripcion', 'Descripción'], ['creado', 'Creado'], ['id', 'ID']
+];
+function csvCell(v) { v = v == null ? '' : String(v); return /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCSV(list) {
+  const head = CSV_COLS.map(c => c[1]).join(',');
+  const rows = list.map(o => CSV_COLS.map(c => {
+    let v = o[c[0]];
+    if (c[0] === 'seguimientos') v = (v || []).join(' | ');
+    if (c[0] === 'estado') v = ESTADO_LABEL[v] || v;
+    return csvCell(v);
+  }).join(','));
+  return '\uFEFF' + [head].concat(rows).join('\r\n');
+}
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const firstLine = text.split(/\r?\n/)[0] || '';
+  const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const byLabel = {}; CSV_COLS.forEach(c => { byLabel[c[1].toLowerCase()] = c[0]; byLabel[c[0].toLowerCase()] = c[0]; });
+  const estadoByLabel = {}; ESTADOS.forEach(e => { estadoByLabel[e[1].toLowerCase()] = e[0]; estadoByLabel[e[0]] = e[0]; });
+  return rows.slice(1).filter(r => r.some(c => c.trim() !== '')).map(r => {
+    const o = {};
+    head.forEach((h, i) => { const k = byLabel[h]; if (k) o[k] = (r[i] || '').trim(); });
+    if (o.estado) o.estado = estadoByLabel[o.estado.toLowerCase()] || 'guardada';
+    if (o.seguimientos) o.seguimientos = o.seguimientos.split('|').map(s => s.trim()).filter(Boolean);
+    ['fecha', 'fechaEnvio', 'fechaRespuesta', 'fechaEntrevista', 'creado'].forEach(k => { if (o[k]) o[k] = normDateStr(o[k]); });
+    return normalize(o);
+  });
+}
+function normDateStr(s) {
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
+  m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(s); if (m) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]);
+  return s;
+}
+/* Importar: añade las nuevas y actualiza las que tienen el mismo ID */
+function mergeImport(list) {
+  let added = 0, updated = 0;
+  list.forEach(n => {
+    const i = ofertas.findIndex(o => o.id === n.id);
+    if (i >= 0) { ofertas[i] = n; updated++; } else { ofertas.push(n); added++; }
+  });
+  return { added: added, updated: updated };
+}
+
+/* ---------------- calendario (.ics) ---------------- */
+function icsFor(o, date) {
+  const d = date.replace(/-/g, '');
+  const next = addDays(date, 1).replace(/-/g, '');
+  const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tracker candidaturas//ES', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'UID:' + o.id + '-' + d + '@tracker', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + next,
+    'SUMMARY:' + esc('Seguimiento: ' + o.puesto + ' – ' + o.empresa),
+    'DESCRIPTION:' + esc('Si no te han respondido, envía el mensaje de seguimiento. ' + (o.enlace || '')),
+    'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Seguimiento: ' + o.empresa), 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+
+/* ---------------- textos para la IA ---------------- */
+const PROMPTS = {
+  valorar: { label: 'Valorar si me encaja', text: 'Te paso mi perfil y una oferta. En menos de 10 líneas dime: 1) si encajo y por qué, 2) qué puntos de mi experiencia debo destacar, 3) qué debería preguntar antes de aceptar (horas, tarifa, contrato), 4) cualquier señal de alarma (por ejemplo, posible estafa o trabajo solo a comisión).' },
+  carta: { label: 'Escribir la carta o el mensaje', text: 'Escribe una carta de presentación breve (máximo 180 palabras) para esta oferta, en el idioma de la oferta. Tono cercano y profesional. Usa solo datos reales de mi perfil, no inventes logros ni cifras. Termina proponiendo una llamada corta.' },
+  cv: { label: 'Adaptar mi CV', text: 'Quiero adaptar mi CV a esta oferta. Dame: 1) un titular de una línea, 2) un perfil de 3 líneas, 3) las 5 viñetas de experiencia más relevantes reescritas para esta oferta, y 4) las palabras clave de la oferta que debería incluir. En el idioma de la oferta. No inventes nada que no esté en mi perfil.' },
+  entrevista: { label: 'Preparar la entrevista', text: 'Tengo una entrevista para esta oferta. Dame las 10 preguntas más probables y, para cada una, una respuesta corta basada en mi experiencia real. Añade 3 preguntas inteligentes que pueda hacer yo al final. En el idioma de la oferta.' },
+  seguimiento: { label: 'Mensaje de seguimiento', text: 'Envié mi candidatura a esta oferta y no me han respondido. Escribe un mensaje de seguimiento breve (máximo 70 palabras), educado y sin sonar insistente, en el idioma de la oferta.' }
+};
+function promptFor(o, key) {
+  const p = PROMPTS[key];
+  const lines = [p.text, '', '=== MI PERFIL ===', settings.ficha || DEFAULT_FICHA, '', '=== LA OFERTA ===',
+    'Empresa: ' + (o.empresa || '-'), 'Puesto: ' + (o.puesto || '-'), 'Plataforma: ' + (o.plataforma || '-'),
+    'Enlace: ' + (o.enlace || '-'), 'Idioma: ' + (o.idioma || '-'), 'Horas: ' + (o.horas || '-'), 'Tarifa o sueldo: ' + (o.tarifa || '-')];
+  if (o.descripcion) lines.push('', 'Descripción de la oferta:', o.descripcion);
+  if (o.notas) lines.push('', 'Mis notas: ' + o.notas);
+  return lines.join('\n');
+}
+function searchPrompt() {
+  return ['Busca en internet ofertas de trabajo publicadas en los últimos 7 días que encajen con mi perfil.',
+    'Requisitos: 100 % en remoto (que acepten candidatos desde España), media jornada, por horas o freelance. Empresa de cualquier país.',
+    'Prioridad: e-commerce y Shopify, marketing digital, redes sociales / community manager. También: atención al cliente en francés o español, asistente virtual, logística y aduanas.',
+    'Mira sobre todo LinkedIn, Welcome to the Jungle, Remote OK, We Work Remotely, Working Nomads, Upwork, Malt, Workana e InfoJobs.',
+    'Para cada oferta dame: empresa, puesto, enlace directo, idioma, horas, sueldo o tarifa si aparece, y por qué encajo (una línea).',
+    'Dame entre 5 y 10 ofertas. No inventes ofertas ni enlaces: si no puedes comprobar que existe, no la incluyas.',
+    '', '=== MI PERFIL ===', settings.ficha || DEFAULT_FICHA].join('\n');
+}
+
+/* ---------------- interfaz ---------------- */
+let tab = 'ofertas', filtro = 'activas', busqueda = '', weekOffset = 0;
+const $ = s => document.querySelector(s);
+function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600); }
+function applyTheme() {
+  const dark = settings.theme === 'dark' || (settings.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0F1419' : '#F4F6F9';
+}
+function updateBadge() { const n = dueList().length; const b = $('#dueBadge'); b.textContent = n; b.classList.toggle('hidden', n === 0); }
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#fab').classList.toggle('hidden', tab !== 'ofertas');
+  const views = { ofertas: renderOfertas, seguir: renderSeguir, resumen: renderResumen, ajustes: renderAjustes };
+  views[tab]();
+  updateBadge();
+}
+
+function offerCard(o) {
+  const f = followInfo(o);
+  let due = '';
+  if (f && f.due) due = '<div class="due">⏰ Toca seguimiento' + (f.n ? ' (' + (f.n + 1) + 'º)' : '') + '</div>';
+  const fechaTxt = o.fechaEnvio ? 'Enviada ' + fmt(o.fechaEnvio) : 'Guardada ' + fmt(o.fecha);
+  return '<div class="card offer" data-id="' + o.id + '"><div class="top"><div><div class="role">' + h(o.puesto || '(sin puesto)') +
+    '</div><div class="co">' + h(o.empresa || '(sin empresa)') + '</div></div><span class="pill st-' + o.estado + '">' + ESTADO_LABEL[o.estado] + '</span></div>' +
+    '<div class="meta">' + [o.plataforma, o.idioma, o.horas, o.tarifa, fechaTxt].filter(Boolean).map(h).join('<span>·</span>') + '</div>' + due + '</div>';
+}
+
+function renderOfertas() {
+  $('#title').textContent = 'Candidaturas';
+  const filtros = [['activas', 'Activas'], ['todas', 'Todas']].concat(ESTADOS);
+  $('#headerExtra').innerHTML = '<input class="search" id="search" type="search" placeholder="Buscar empresa, puesto, plataforma…" value="' + h(busqueda) + '">' +
+    '<div class="chips">' + filtros.map(f => '<button class="chip' + (filtro === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>';
+  $('#search').oninput = e => { busqueda = e.target.value; renderList(); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { filtro = c.dataset.f; renderOfertas(); });
+  renderList();
+}
+function renderList() {
+  const q = busqueda.trim().toLowerCase();
+  let list = ofertas.slice();
+  if (filtro === 'activas') list = list.filter(o => ['guardada', 'enviada', 'entrevista', 'oferta'].includes(o.estado));
+  else if (filtro !== 'todas') list = list.filter(o => o.estado === filtro);
+  if (q) list = list.filter(o => [o.empresa, o.puesto, o.plataforma, o.notas, o.idioma].join(' ').toLowerCase().includes(q));
+  list.sort((a, b) => (b.fechaEnvio || b.fecha || '').localeCompare(a.fechaEnvio || a.fecha || ''));
+  let html = '';
+  const backup = backupWarning();
+  if (backup) html += backup;
+  if (!ofertas.length) html += '<div class="empty"><div style="font-size:42px">📋</div><p><b>Aún no hay ofertas.</b></p><p>Pulsa <b>+</b> para apuntar la primera.</p></div>';
+  else if (!list.length) html += '<div class="empty">No hay ofertas con este filtro.</div>';
+  else html += list.map(offerCard).join('');
+  $('#view').innerHTML = html;
+  bindCards();
+}
+function bindCards() { document.querySelectorAll('.offer').forEach(c => c.onclick = () => openDetail(c.dataset.id)); }
+function backupWarning() {
+  if (ofertas.length < 3) return '';
+  const d = settings.lastExport ? daysBetween(settings.lastExport, today()) : 999;
+  if (d < 14) return '';
+  return '<div class="note warn">💾 Hace ' + (d === 999 ? 'mucho' : d + ' días') + ' que no haces copia de seguridad. Ve a <b>Ajustes → Exportar</b>.</div>';
+}
+
+function renderSeguir() {
+  $('#title').textContent = 'Seguimiento';
+  $('#headerExtra').innerHTML = '';
+  const due = dueList();
+  const proximas = ofertas.map(o => ({ o: o, f: followInfo(o) })).filter(x => x.f && !x.f.due).sort((a, b) => a.f.dueDate.localeCompare(b.f.dueDate));
+  let html = '<div class="note">Si una candidatura lleva ' + FOLLOW_DAYS + ' días en «Enviada» sin respuesta, aparece aquí. Envía el mensaje de seguimiento (lo tienes en «Cartas y mensajes») y pulsa <b>Seguimiento enviado</b>.</div>';
+  html += '<div class="sec-title">Toca hoy (' + due.length + ')</div>';
+  if (!due.length) html += '<div class="empty" style="padding:20px">Nada pendiente. 👌</div>';
+  due.forEach(o => {
+    const f = followInfo(o);
+    html += '<div class="card"><div class="offer" data-id="' + o.id + '">' + offerCard(o).replace('class="card offer"', 'class=""') + '</div>' +
+      '<div class="row" style="margin-top:10px">' +
+      (f.agotado
+        ? '<button class="btn small sec" data-act="norespuesta" data-id="' + o.id + '">Marcar sin respuesta</button>'
+        : '<button class="btn small" data-act="seguido" data-id="' + o.id + '">Seguimiento enviado</button>') +
+      '<button class="btn small sec" data-act="ia-seg" data-id="' + o.id + '">Copiar para IA</button></div>' +
+      (f.agotado ? '<small class="help">Ya enviaste ' + f.n + ' seguimientos. Si no contestan, márcala como «Rechazada» (sin respuesta) y sigue adelante.</small>' : '') + '</div>';
+  });
+  html += '<div class="sec-title">Próximos seguimientos</div>';
+  if (!proximas.length) html += '<div class="hist">No hay seguimientos programados.</div>';
+  proximas.forEach(x => {
+    html += '<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><div><b>' + h(x.o.puesto) + '</b><div class="co" style="color:var(--muted);font-size:14px">' + h(x.o.empresa) +
+      '</div></div><div style="text-align:right;font-size:13px;color:var(--muted)">' + fmt(x.f.dueDate) + '<br>en ' + (-x.f.dias) + ' día' + (x.f.dias === -1 ? '' : 's') + '</div></div>' +
+      '<button class="btn small sec" style="margin-top:8px" data-act="cal" data-id="' + x.o.id + '">📅 Añadir aviso al Calendario</button></div>';
+  });
+  $('#view').innerHTML = html;
+  bindCards();
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = e => { e.stopPropagation(); action(b.dataset.act, b.dataset.id); });
+}
+
+function renderResumen() {
+  $('#title').textContent = 'Resumen';
+  $('#headerExtra').innerHTML = '';
+  const ws = addDays(weekStart(today()), -7 * weekOffset);
+  const we = addDays(ws, 6);
+  const s = weekStats(ws);
+  const t = totals();
+  let html = '<div class="weeknav"><button class="btn small sec" id="wPrev">‹ Anterior</button><b>' +
+    (weekOffset === 0 ? 'Esta semana' : weekOffset === 1 ? 'Semana pasada' : 'Semana del ' + fmt(ws)) +
+    '</b><button class="btn small sec" id="wNext"' + (weekOffset === 0 ? ' disabled style="opacity:.4"' : '') + '>Siguiente ›</button></div>' +
+    '<div class="hist" style="text-align:center;margin:-6px 0 10px">' + fmt(ws) + ' – ' + fmt(we) + '</div>' +
+    '<div class="stats"><div class="stat"><b>' + s.enviadas + '</b><span>Enviadas</span></div><div class="stat"><b>' + s.respuestas + '</b><span>Respuestas</span></div><div class="stat"><b>' + s.entrevistas + '</b><span>Entrevistas</span></div></div>' +
+    '<div class="stats" style="margin-top:8px"><div class="stat"><b>' + s.seguimientos + '</b><span>Seguimientos</span></div><div class="stat"><b>' + s.guardadas + '</b><span>Apuntadas</span></div><div class="stat"><b>' + s.ofertas + '</b><span>Ofertas</span></div></div>';
+  const objetivo = 5;
+  html += '<div class="note" style="margin-top:12px">' + (s.enviadas >= objetivo ? '✅ Objetivo de la semana cumplido (' + objetivo + ' candidaturas).' : '🎯 Objetivo: ' + objetivo + ' candidaturas por semana. Te faltan ' + (objetivo - s.enviadas) + '.') + '</div>';
+  html += '<div class="sec-title">Últimas 8 semanas</div><div class="card"><table><tr><th>Semana</th><th>Env.</th><th>Resp.</th><th>Entr.</th></tr>';
+  for (let i = 0; i < 8; i++) {
+    const w = addDays(weekStart(today()), -7 * i); const x = weekStats(w);
+    html += '<tr><td>' + fmt(w).replace(/ de \d{4}|\s\d{4}$/, '') + '</td><td>' + x.enviadas + '</td><td>' + x.respuestas + '</td><td>' + x.entrevistas + '</td></tr>';
+  }
+  html += '</table></div><div class="sec-title">Desde el principio</div><div class="card">' +
+    'Ofertas apuntadas: <b>' + t.total + '</b><br>Candidaturas enviadas: <b>' + t.enviadas + '</b><br>Con respuesta: <b>' + t.respondidas + '</b> (' + t.tasa + ' %)<br>Entrevistas: <b>' + t.entrevistas + '</b><br>Por estado: ' +
+    ESTADOS.map(e => e[1] + ' ' + ofertas.filter(o => o.estado === e[0]).length).join(' · ') + '</div>';
+  $('#view').innerHTML = html;
+  $('#wPrev').onclick = () => { weekOffset++; renderResumen(); };
+  $('#wNext').onclick = () => { if (weekOffset > 0) { weekOffset--; renderResumen(); } };
+}
+
+function renderAjustes() {
+  $('#title').textContent = 'Ajustes';
+  $('#headerExtra').innerHTML = '';
+  const last = settings.lastExport ? fmt(settings.lastExport) : 'nunca';
+  $('#view').innerHTML =
+    '<div class="sec-title">Copia de seguridad</div><div class="card">' +
+    '<div class="hist">Tus datos solo están en este iPhone. Exporta una copia cada 2 semanas y guárdala en Archivos o en Google Drive. Última copia: <b>' + last + '</b>.</div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn" id="expJson">Exportar JSON</button><button class="btn sec" id="expCsv">Exportar CSV</button></div>' +
+    '<button class="btn sec block" id="imp">Importar JSON o CSV</button><small class="help">JSON es la copia completa (para restaurar). CSV se abre en Excel o Google Sheets.</small></div>' +
+    '<div class="sec-title">Buscar con IA</div><div class="card"><div class="hist">Copia este texto y pégalo en ChatGPT, Claude o Gemini (versión gratuita) para que te busque ofertas. Comprueba siempre que el enlace existe.</div>' +
+    '<button class="btn block" id="copySearch">Copiar texto para buscar ofertas</button></div>' +
+    '<div class="sec-title">Mi ficha para la IA</div><div class="card"><div class="hist">Es lo que se pega como «mi perfil» en cada texto para la IA. Actualízala cuando cambie algo.</div>' +
+    '<textarea id="ficha" style="min-height:220px;margin-top:8px">' + h(settings.ficha) + '</textarea>' +
+    '<div class="row"><button class="btn sec block" id="saveFicha">Guardar ficha</button><button class="btn sec block" id="resetFicha">Restaurar original</button></div></div>' +
+    '<div class="sec-title">Apariencia</div><div class="card"><label style="margin-top:0">Tema</label><select id="theme">' +
+    [['auto', 'Automático (como el iPhone)'], ['light', 'Claro'], ['dark', 'Oscuro']].map(t => '<option value="' + t[0] + '"' + (settings.theme === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select></div>' +
+    '<div class="sec-title">Zona peligrosa</div><div class="card"><button class="btn danger block" id="wipe">Borrar todas las ofertas</button><small class="help">Antes, exporta una copia. Esto no se puede deshacer.</small></div>' +
+    '<p class="hist" style="text-align:center;margin-top:20px">Versión ' + APP_VERSION + ' · ' + ofertas.length + ' ofertas guardadas en este dispositivo</p>';
+  $('#expJson').onclick = exportJSON;
+  $('#expCsv').onclick = exportCSV;
+  $('#imp').onclick = () => $('#fileInput').click();
+  $('#copySearch').onclick = () => copy(searchPrompt(), 'Copiado. Pégalo en ChatGPT o Claude.');
+  $('#saveFicha').onclick = () => { settings.ficha = $('#ficha').value; saveSettings(); toast('Ficha guardada'); };
+  $('#resetFicha').onclick = () => { if (confirm('¿Restaurar la ficha original? Perderás tus cambios en la ficha.')) { settings.ficha = DEFAULT_FICHA; saveSettings(); renderAjustes(); } };
+  $('#theme').onchange = e => { settings.theme = e.target.value; saveSettings(); applyTheme(); };
+  $('#wipe').onclick = () => {
+    if (!ofertas.length) return toast('No hay ofertas.');
+    if (confirm('¿Borrar las ' + ofertas.length + ' ofertas de este dispositivo? No se puede deshacer.') && confirm('¿Seguro? Última oportunidad.')) { ofertas = []; save(); render(); toast('Ofertas borradas'); }
+  };
+}
+
+/* ---------------- ficha de una oferta ---------------- */
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open'); $('#sheet').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); document.body.style.overflow = ''; }
+
+function openDetail(id) {
+  const o = ofertas.find(x => x.id === id); if (!o) return;
+  const f = followInfo(o);
+  let html = '<div class="bar"><button class="btn small sec" id="dClose">Cerrar</button><button class="btn small" id="dEdit">Editar</button></div>' +
+    '<h2>' + h(o.puesto || '(sin puesto)') + '</h2><div class="co" style="color:var(--muted)">' + h(o.empresa) + '</div>' +
+    '<div style="margin:10px 0"><span class="pill st-' + o.estado + '">' + ESTADO_LABEL[o.estado] + '</span></div>';
+  if (f && f.due) html += '<div class="note warn">⏰ Toca seguimiento: han pasado ' + FOLLOW_DAYS + ' días sin respuesta.</div>';
+  html += '<label>Cambiar estado</label><div class="chips" style="flex-wrap:wrap">' + ESTADOS.map(e => '<button class="chip' + (o.estado === e[0] ? ' on' : '') + '" data-st="' + e[0] + '">' + e[1] + '</button>').join('') + '</div>';
+  html += '<div class="card" style="margin-top:12px">' +
+    row('Plataforma', o.plataforma) + row('Idioma', o.idioma) + row('Horas', o.horas) + row('Tarifa o sueldo', o.tarifa) +
+    (o.enlace ? '<div><b>Enlace:</b> <a class="link" href="' + h(safeUrl(o.enlace)) + '" target="_blank" rel="noopener">' + h(o.enlace) + '</a></div>' : '') +
+    row('Guardada', fmt(o.fecha)) + row('Enviada', fmt(o.fechaEnvio)) + row('Respuesta', fmt(o.fechaRespuesta)) + row('Entrevista', fmt(o.fechaEntrevista)) +
+    (o.seguimientos.length ? row('Seguimientos', o.seguimientos.map(fmt).join(', ')) : '') +
+    (o.notas ? '<div style="margin-top:6px"><b>Notas:</b><br>' + h(o.notas).replace(/\n/g, '<br>') + '</div>' : '') + '</div>';
+  if (f) html += '<div class="row"><button class="btn sec small" id="dCal">📅 Aviso de seguimiento (' + fmt(f.dueDate) + ')</button></div>' +
+    (f.due && !f.agotado ? '<button class="btn block" id="dSeg">Seguimiento enviado hoy</button>' : '');
+  html += '<div class="sec-title">Ayuda de la IA</div><div class="hist">Copia el texto, abre ChatGPT o Claude y pégalo. Para mejores resultados, pega antes la descripción de la oferta en «Editar».</div>' +
+    '<select id="dPrompt" style="margin-top:8px">' + Object.keys(PROMPTS).map(k => '<option value="' + k + '">' + PROMPTS[k].label + '</option>').join('') + '</select>' +
+    '<button class="btn block" id="dCopy">Copiar para IA</button>';
+  if (o.historial.length) html += '<div class="sec-title">Historial</div><div class="hist">' + o.historial.map(x => fmt(x.fecha) + ' → ' + ESTADO_LABEL[x.estado]).join('<br>') + '</div>';
+  html += '<button class="btn danger block" id="dDel" style="margin-top:24px">Borrar esta oferta</button>';
+  openSheet(html);
+  $('#dClose').onclick = closeSheet;
+  $('#dEdit').onclick = () => openForm(o.id);
+  document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setEstado(o, b.dataset.st); save(); openDetail(o.id); render(); toast('Estado: ' + ESTADO_LABEL[o.estado]); });
+  if ($('#dCal')) $('#dCal').onclick = () => action('cal', o.id);
+  if ($('#dSeg')) $('#dSeg').onclick = () => { action('seguido', o.id); openDetail(o.id); };
+  $('#dCopy').onclick = () => copy(promptFor(o, $('#dPrompt').value), 'Copiado. Pégalo en ChatGPT o Claude.');
+  $('#dDel').onclick = () => { if (confirm('¿Borrar «' + (o.puesto || 'esta oferta') + '» de ' + (o.empresa || '') + '? No se puede deshacer.')) { ofertas = ofertas.filter(x => x.id !== o.id); save(); closeSheet(); render(); toast('Oferta borrada'); } };
+}
+function row(k, v) { return v ? '<div><b>' + k + ':</b> ' + h(v) + '</div>' : ''; }
+function safeUrl(u) { u = String(u || '').trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; return u; }
+
+function openForm(id) {
+  const o = id ? ofertas.find(x => x.id === id) : normalize({});
+  const isNew = !id;
+  const opt = (list, val) => '<option value=""></option>' + list.map(x => '<option' + (x === val ? ' selected' : '') + '>' + h(x) + '</option>').join('') + (val && !list.includes(val) ? '<option selected>' + h(val) + '</option>' : '');
+  openSheet('<div class="bar"><button class="btn small sec" id="fCancel">Cancelar</button><button class="btn small" id="fSave">Guardar</button></div>' +
+    '<h2>' + (isNew ? 'Nueva oferta' : 'Editar oferta') + '</h2>' +
+    '<label>Empresa *</label><input id="fEmpresa" value="' + h(o.empresa) + '" autocomplete="off">' +
+    '<label>Puesto *</label><input id="fPuesto" value="' + h(o.puesto) + '" autocomplete="off">' +
+    '<div class="row"><div><label>Plataforma</label><select id="fPlataforma">' + opt(PLATAFORMAS, o.plataforma) + '</select></div>' +
+    '<div><label>Idioma</label><select id="fIdioma">' + opt(IDIOMAS, o.idioma) + '</select></div></div>' +
+    '<label>Enlace</label><input id="fEnlace" type="url" inputmode="url" value="' + h(o.enlace) + '" placeholder="https://…">' +
+    '<div class="row"><div><label>Horas</label><input id="fHoras" value="' + h(o.horas) + '" placeholder="p. ej. 20 h/sem"></div>' +
+    '<div><label>Tarifa o sueldo</label><input id="fTarifa" value="' + h(o.tarifa) + '" placeholder="p. ej. 15 €/h"></div></div>' +
+    '<div class="row"><div><label>Estado</label><select id="fEstado">' + ESTADOS.map(e => '<option value="' + e[0] + '"' + (o.estado === e[0] ? ' selected' : '') + '>' + e[1] + '</option>').join('') + '</select></div>' +
+    '<div><label>Fecha</label><input id="fFecha" type="date" value="' + h(o.fechaEnvio || o.fecha || today()) + '"></div></div>' +
+    '<small class="help">Si el estado es «Enviada» o posterior, es la fecha de envío. Si es «Guardada», la fecha en que la apuntaste.</small>' +
+    '<label>Descripción de la oferta (opcional)</label><textarea id="fDesc" placeholder="Pega aquí el texto de la oferta. Sirve para la IA y por si la retiran.">' + h(o.descripcion) + '</textarea>' +
+    '<label>Notas</label><textarea id="fNotas" placeholder="Contacto, próximos pasos, impresiones…">' + h(o.notas) + '</textarea>' +
+    '<button class="btn block" id="fSave2" style="margin-top:16px">Guardar</button>');
+  $('#fCancel').onclick = () => (isNew ? closeSheet() : openDetail(o.id));
+  const doSave = () => {
+    const empresa = $('#fEmpresa').value.trim(), puesto = $('#fPuesto').value.trim();
+    if (!empresa && !puesto) { toast('Pon al menos la empresa o el puesto'); return; }
+    const estado = $('#fEstado').value, fecha = $('#fFecha').value || today();
+    Object.assign(o, { empresa: empresa, puesto: puesto, plataforma: $('#fPlataforma').value, idioma: $('#fIdioma').value,
+      enlace: $('#fEnlace').value.trim(), horas: $('#fHoras').value.trim(), tarifa: $('#fTarifa').value.trim(),
+      descripcion: $('#fDesc').value, notas: $('#fNotas').value });
+    if (isNew) { o.fecha = estado === 'guardada' ? fecha : today(); o.creado = today(); o.historial = [{ estado: 'guardada', fecha: o.fecha }]; o.estado = 'guardada'; }
+    if (estado !== 'guardada') {
+      if (o.estado !== estado) setEstado(o, estado, estado === 'enviada' ? fecha : today());
+      o.fechaEnvio = fecha;
+    } else if (!isNew && o.estado !== 'guardada') { setEstado(o, 'guardada'); o.fecha = fecha; }
+    else o.fecha = fecha;
+    if (isNew) ofertas.push(o);
+    save(); closeSheet(); render(); toast(isNew ? 'Oferta guardada' : 'Cambios guardados');
+  };
+  $('#fSave').onclick = doSave; $('#fSave2').onclick = doSave;
+}
+
+/* ---------------- acciones ---------------- */
+function action(act, id) {
+  const o = ofertas.find(x => x.id === id); if (!o) return;
+  if (act === 'seguido') { o.seguimientos.push(today()); save(); render(); toast('Anotado. Próximo aviso en ' + FOLLOW_DAYS + ' días.'); }
+  if (act === 'norespuesta') { setEstado(o, 'rechazada'); o.notas = (o.notas ? o.notas + '\n' : '') + 'Sin respuesta tras ' + o.seguimientos.length + ' seguimientos.'; save(); render(); toast('Marcada como rechazada (sin respuesta)'); }
+  if (act === 'ia-seg') copy(promptFor(o, 'seguimiento'), 'Copiado. Pégalo en ChatGPT o Claude.');
+  if (act === 'cal') { const f = followInfo(o); if (!f) return toast('Solo para candidaturas enviadas'); download('seguimiento-' + slug(o.empresa) + '.ics', icsFor(o, f.due ? today() : f.dueDate), 'text/calendar'); }
+}
+function slug(s) { return String(s || 'oferta').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'oferta'; }
+function download(name, content, type) {
+  const blob = new Blob([content], { type: type + ';charset=utf-8' });
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (type === 'text/calendar' && isIOS) {
+    // En iPhone, abrir el archivo de calendario muestra «Añadir al calendario».
+    window.location.href = URL.createObjectURL(new Blob([content], { type: 'text/calendar' }));
+    return;
+  }
+  const file = new File([blob], name, { type: type });
+  if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    navigator.share({ files: [file], title: name }).catch(() => {});
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function copy(text, msg) {
+  const done = () => toast(msg || 'Copiado');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '-1000px';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('No se pudo copiar'); }
+  t.remove();
+}
+function exportJSON() {
+  const data = { app: 'tracker-candidaturas', version: APP_VERSION, exportado: new Date().toISOString(), ofertas: ofertas, ficha: settings.ficha };
+  download('candidaturas-' + today() + '.json', JSON.stringify(data, null, 2), 'application/json');
+  settings.lastExport = today(); saveSettings(); setTimeout(render, 300);
+}
+function exportCSV() { download('candidaturas-' + today() + '.csv', toCSV(ofertas), 'text/csv'); settings.lastExport = today(); saveSettings(); setTimeout(render, 300); }
+function importText(name, text) {
+  let list;
+  try {
+    if (/\.json$/i.test(name) || /^\s*[\[{]/.test(text)) {
+      const d = JSON.parse(text);
+      list = (Array.isArray(d) ? d : d.ofertas || []).map(normalize);
+      if (!Array.isArray(d) && d.ficha && confirm('La copia incluye tu ficha para la IA. ¿Quieres restaurarla también?')) { settings.ficha = d.ficha; saveSettings(); }
+    } else list = parseCSV(text);
+  } catch (e) { toast('El archivo no se pudo leer'); return; }
+  if (!list.length) { toast('No se encontraron ofertas en el archivo'); return; }
+  if (!confirm('Se van a importar ' + list.length + ' ofertas. Las que ya existen (mismo ID) se actualizarán. ¿Continuar?')) return;
+  const r = mergeImport(list); save(); render(); toast('Importadas: ' + r.added + ' nuevas, ' + r.updated + ' actualizadas');
+}
+$('#fileInput').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => importText(f.name, String(rd.result)); rd.readAsText(f, 'utf-8');
+  e.target.value = '';
+};
+
+/* ---------------- arranque ---------------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
+$('#fab').onclick = () => openForm(null);
+$('#sheetBg').onclick = closeSheet;
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+const startTab = new URLSearchParams(location.search).get('tab');
+if (startTab && ['ofertas', 'seguir', 'resumen', 'ajustes'].includes(startTab)) tab = startTab;
+load(); applyTheme(); render();
+if (/probe/.test(location.search)) setTimeout(() => { document.title = 'W=' + innerWidth + ' SW=' + document.documentElement.scrollWidth; }, 500);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------------- pruebas automáticas (abrir con ?selftest) ---------------- */
+if (/selftest/.test(location.search)) {
+  const out = []; let fails = 0;
+  const ok = (c, m) => { out.push((c ? 'OK   ' : 'FAIL ') + m); if (!c) fails++; };
+  const saved = ofertas; ofertas = [];
+  const t0 = '2027-01-04'; // lunes
+  const a = normalize({ empresa: 'ACME', puesto: 'Soporte', fecha: t0 }); setEstado(a, 'enviada', t0);
+  ok(a.fechaEnvio === t0, 'enviada fija fecha de envío');
+  ok(!followInfo(a, '2027-01-10').due, 'no toca seguimiento a los 6 días');
+  ok(followInfo(a, '2027-01-11').due, 'toca seguimiento a los 7 días');
+  a.seguimientos.push('2027-01-11');
+  ok(!followInfo(a, '2027-01-17').due && followInfo(a, '2027-01-18').due, 'segundo seguimiento 7 días después del primero');
+  a.seguimientos.push('2027-01-18'); ok(followInfo(a, '2027-01-25').agotado, 'tras 2 seguimientos se propone cerrar');
+  const b = normalize({ empresa: 'Beta', puesto: 'Shopify', fecha: t0 }); setEstado(b, 'enviada', '2027-01-05'); setEstado(b, 'entrevista', '2027-01-07');
+  ok(b.fechaRespuesta === '2027-01-07' && b.fechaEntrevista === '2027-01-07', 'entrevista cuenta como respuesta y entrevista');
+  ok(followInfo(b, '2027-02-01') === null, 'sin seguimiento si ya respondieron');
+  const c = normalize({ empresa: 'Gamma', puesto: 'Redes', fecha: '2027-01-08' });
+  ofertas = [a, b, c];
+  const w = weekStats('2027-01-04');
+  ok(w.enviadas === 2 && w.respuestas === 1 && w.entrevistas === 1 && w.guardadas === 0, 'resumen semanal: ' + JSON.stringify(w));
+  ok(weekStart('2027-01-10') === '2027-01-04' && weekStart('2027-01-11') === '2027-01-11', 'semana empieza en lunes');
+  const csv = toCSV([a, b, c]);
+  const back = parseCSV(csv);
+  ok(back.length === 3 && back[0].empresa === 'ACME' && back[1].estado === 'entrevista' && back[0].seguimientos.length === 2, 'CSV ida y vuelta');
+  const tricky = normalize({ empresa: 'Coma, "comillas"; y\nsalto', puesto: 'X' });
+  ok(parseCSV(toCSV([tricky]))[0].empresa === tricky.empresa, 'CSV con comas, comillas y saltos de línea');
+  ok(parseCSV('Empresa;Puesto;Estado;Fecha\nAcme;Soporte;Enviada;05/01/2027')[0].fecha === '2027-01-05', 'CSV con punto y coma y fecha dd/mm/aaaa');
+  const js = JSON.parse(JSON.stringify({ ofertas: [a] })).ofertas.map(normalize);
+  ok(js[0].id === a.id && js[0].seguimientos.length === 2, 'JSON ida y vuelta');
+  ofertas = [a]; const r = mergeImport([normalize(Object.assign({}, a, { notas: 'nueva' })), normalize({ empresa: 'Nueva' })]);
+  ok(r.added === 1 && r.updated === 1 && ofertas.length === 2, 'importar fusiona por ID');
+  ok(/DTSTART;VALUE=DATE:20270111/.test(icsFor(a, '2027-01-11')), 'archivo de calendario');
+  ok(promptFor(b, 'carta').includes('Beta') && promptFor(b, 'carta').includes('MI PERFIL'), 'texto para IA incluye oferta y perfil');
+  ofertas = saved;
+  document.title = (fails ? 'SELFTEST FAIL ' + fails : 'SELFTEST OK');
+  const pre = document.createElement('pre'); pre.id = 'selftest'; pre.textContent = out.join('\n'); document.body.prepend(pre);
+}
+</script>
+</body>
+</html>
